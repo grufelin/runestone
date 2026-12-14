@@ -1,0 +1,32 @@
+[workspace]
+members = [
+    ".",
+    "themes/rune-adwaita",
+]
+resolver = "3"
+
+[workspace.dependencies]
+rune = { path = "../references/rune/crates/rune" }
+rune-kit-core = { path = "../references/rune/crates/rune-kit-core", default-features = false }
+runestone = { path = "." }
+
+[package]
+name = "runestone"
+version = "0.1.0"
+edition = "2024"
+publish = false
+description = "Layered desktop UI framework, theme contract, shell, and reusable views for Rune applications."
+
+[dependencies]
+rune.workspace = true
+rune-kit-core.workspace = true
+
+[patch.crates-io]
+wgpu-hal = { path = "../references/rune/vendor/wgpu-hal" }
+naga = { path = "../references/rune/vendor/naga" }
+winit = { path = "../references/rune/vendor/winit" }
+sctk-adwaita = { path = "../references/rune/vendor/sctk-adwaita" }
+parley_engine = { path = "../references/rune/vendor/parley_engine" }
+
+[profile.dev]
+debug = 0

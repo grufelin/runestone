@@ -1,0 +1,13 @@
+[package]
+name = "rune-adwaita"
+version = "0.1.0"
+edition = "2024"
+publish = false
+description = "Adwaita theme, widgets, and gallery implemented in Rune."
+
+[dependencies]
+rune.workspace = true
+rune-kit = { package = "rune-kit-core", path = "../../../references/rune/crates/rune-kit-core", default-features = false }
+runestone.workspace = true
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
