@@ -2,10 +2,12 @@ use super::Desktop;
 use rune::{Chord, Cx, El, ScrollSpec, TextEdit, Tx, col, text};
 use rune_kit_core::{
     Button, ButtonVariant, Dialog, Kit, KitCx, Placement, Popover, TextInput, Toast, ToastRegion,
+    scrim_tx,
 };
 
 /// Convert a plain element with `.into()` for the standard shell popover.
-/// Select menus belong above the panel, outside its scroll clip.
+/// Select menus belong above the panel, outside its scroll clip. Track the open menu with
+/// [`Overlays::toggle_menu`] for selection-safe dismissal.
 pub struct Popup {
     pub body: El,
     pub placement: Placement,
@@ -77,6 +79,7 @@ pub enum Overlay {
 #[derive(Default)]
 pub struct Overlays {
     active: Option<Overlay>,
+    menu: Option<&'static str>,
     query: TextEdit,
     pub toast: Option<String>,
 }
@@ -86,11 +89,29 @@ impl Overlays {
         self.active
     }
 
+    /// The open child menu in the active popover.
+    pub fn menu(&self) -> Option<&'static str> {
+        self.menu
+    }
+
+    pub fn toggle_menu(&mut self, id: &'static str) {
+        self.menu = if self.menu == Some(id) {
+            None
+        } else {
+            Some(id)
+        };
+    }
+
+    pub fn close_menu(&mut self) {
+        self.menu = None;
+    }
+
     pub fn open(&mut self, overlay: Overlay, tx: &mut Tx) {
         if self.active.is_none() {
             tx.save_menu_return_focus();
         }
         self.active = Some(overlay);
+        self.menu = None;
         match overlay {
             Overlay::Palette => {
                 self.query = TextEdit::default();
@@ -106,7 +127,9 @@ impl Overlays {
     }
 
     pub fn dismiss(&mut self, tx: &mut Tx) -> bool {
-        if self.active.take().is_some() {
+        if self.menu.take().is_some() {
+            true
+        } else if self.active.take().is_some() {
             tx.restore_menu_return_focus();
             true
         } else {
@@ -222,6 +245,11 @@ pub(crate) fn layers<S: Desktop>(s: &S, cx: &mut Cx<S>) -> Vec<El> {
                         .child(panel.body),
                 )
                 .build_overlay(&k, &mut popup);
+            if overlays.menu().is_some() && !panel.menus.is_empty() {
+                popup.push(scrim_tx("popup-menu-scrim", |s: &mut S, _| {
+                    s.shell_mut().overlays.close_menu();
+                }));
+            }
             for layer in popup.into_iter().chain(panel.menus) {
                 layers.push(layer.keeps_text_selection().preserve_focus_on_press(true));
             }
