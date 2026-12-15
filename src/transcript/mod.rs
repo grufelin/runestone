@@ -19,6 +19,7 @@ pub struct Transcript {
     following: Cell<bool>,
     bottom: Cell<bool>,
     viewport_y: Cell<f32>,
+    offset_y: Cell<f32>,
     anchor: Cell<Option<(u64, f32)>>,
 }
 
@@ -34,6 +35,7 @@ impl Transcript {
             following: Cell::new(following),
             bottom: Cell::new(following),
             viewport_y: Cell::default(),
+            offset_y: Cell::default(),
             anchor: Cell::default(),
         })
     }
@@ -167,6 +169,8 @@ impl Transcript {
                 .virtual_rows_append_only(),
             None => list,
         };
+        let scroll_key = self.key.clone();
+        let key_scroll = self.clone();
         let viewport = col()
             .key(&self.key)
             .w_full()
@@ -174,6 +178,28 @@ impl Transcript {
             .min_h(0.)
             .label_static("Transcript")
             .role("region")
+            .focusable(true)
+            .tab_index(-1)
+            .landmark_entry()
+            .no_focus_ring()
+            .on_key_any(move |ev: &rune::KeyEvent, tx: &mut Tx| {
+                if tx.key_on_focused() || ev.mods != rune::Mods::default() {
+                    return false;
+                }
+                let delta = match ev.key {
+                    rune::Key::Up => -40.,
+                    rune::Key::Down => 40.,
+                    _ => return false,
+                };
+                if delta < 0. {
+                    key_scroll.following.set(false);
+                    tx.release_stick_bottom(&scroll_key);
+                }
+                let next = (key_scroll.offset_y.get() + delta).max(0.);
+                tx.scroll_to_y(&scroll_key, next);
+                tx.live_only();
+                true
+            })
             .scroll(ScrollSpec {
                 stick_bottom: self.following.get(),
             })
@@ -182,6 +208,7 @@ impl Transcript {
                 tx.live_only();
             })
             .on_scroll_offset(move |pos| {
+                watch.offset_y.set(pos.offset[1]);
                 if matches!(
                     pos.source,
                     rune::ScrollSource::Direct | rune::ScrollSource::Momentum

@@ -95,7 +95,7 @@ pub fn view<S: Desktop>(s: &S, cx: &mut Cx<S>) -> El {
                 .fill(chrome.header)
                 .build(&k)
         });
-        let mut main = col().key("main").fill(k.c.page);
+        let mut main = col().key("main").role("main").fill(k.c.page);
         if let Some(tabs) = panes.tabs {
             main = main.child(
                 tabs.h(chrome.row_height.max(k.ty.ui.size + 20.))
