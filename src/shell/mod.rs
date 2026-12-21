@@ -3,7 +3,7 @@ mod appearance;
 mod overlays;
 
 pub use appearance::Appearance;
-pub use overlays::{Action, Overlay, Overlays, Popup, trigger};
+pub use overlays::{Action, Overlay, Overlays, PopoverState, Popup, trigger};
 use crate::theme::{Theme, WindowTheme};
 use rune::{AppSpec, Cx, El, Key, KeyEvent, Tx, col};
 use rune_kit_core::{KitCx, SplitPane, WindowTitlebar, root};

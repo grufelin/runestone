@@ -1,4 +1,4 @@
-use crate::shell::{Desktop, Overlay};
+use crate::shell::Desktop;
 use rune::{El, TextEdit, Tx, col};
 use rune_kit_core::{Kit, TextArea};
 
@@ -39,13 +39,7 @@ impl<S: Desktop> Composer<S> {
                 if s.shell().overlays.active().is_none()
                     && let Some(id) = suggest((self.draft)(s))
                 {
-                    s.shell_mut().overlays.open(
-                        Overlay::Popover {
-                            anchor: self.key,
-                            id,
-                        },
-                        tx,
-                    );
+                    s.shell_mut().overlays.open_popover_at(id, self.key, tx);
                 }
             });
         }
