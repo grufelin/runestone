@@ -8,7 +8,7 @@ Layered desktop UI framework and theme workspace built on Rune.
   - `runestone::theme`: theme contract (`Theme`, `WindowTheme`, `Chrome`, `Surface`, backdrop, reduced motion).
   - `runestone::shell`: desktop app shell (`Desktop`, `Shell`, `Panes`, `Appearance`, `Overlays`, `Action`, `Popup`, `spec`, `scroll_edges`).
   - `runestone::log`: bounded, UTF-8 chunked virtual log pane with exact copy across unmounted rows.
-  - `runestone::composer`: multi-line `TextEdit` composer with optional slots and suggestion popover hook.
+  - `runestone::composer`: multi-line `TextEdit` composer with optional slots and app-owned input hooks (see [slash suggestions](tests/composer.rs)).
   - `runestone::transcript`: virtualized reading column with user bubbles, assistant prose slot, attention cards, and nested collapsible disclosures/groups.
   - `runestone::testing`: headless in-process `rune::Runtime` test helpers.
 - `themes/rune-adwaita/`: self-contained Adwaita theme crate (with its own `tokens.json`) and runnable native widget gallery binary.
