@@ -34,6 +34,8 @@ impl Desktop for App {
         ] {
             assert_eq!(kit.dark, expected_dark);
             assert_eq!(kit.ty.body.size, 18.);
+            assert_eq!(kit.ty.ui.weight, 500.);
+            assert_eq!(kit.metrics.text_area.unwrap().style.weight, 500.);
         }
         Panes {
             main: col(),
@@ -51,6 +53,7 @@ fn app_chrome_and_scopes_follow_startup_and_runtime_overrides_on_a_light_host() 
         let mut shell = Shell::new(common::theme());
         shell.appearance.set_initial_scheme(ColorScheme::Dark);
         shell.appearance.set_base_size(Some(18.));
+        shell.appearance.set_text_weight(Some(500.));
         App(shell)
     });
     let mut rt = runtime(spec, Env::new(false, 1.));

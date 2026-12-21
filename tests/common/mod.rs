@@ -4,7 +4,11 @@ use runestone::theme::{Chrome, Theme};
 pub fn theme() -> Theme {
     Theme::new(
         ("sans-serif", "monospace"),
-        |env, _, _, _| Kit::neutral(env.dark),
+        |env, _, _, _| {
+            let mut kit = Kit::neutral(env.dark);
+            kit.metrics.text_area = Some(rune_kit_core::TextAreaMetrics::kit(&kit));
+            kit
+        },
         |env, _| {
             let k = Kit::neutral(env.dark);
             Chrome {

@@ -154,6 +154,10 @@ fn configured_theme(
                 ] {
                     font.weight = weight;
                 }
+                // Themes can copy the UI style into explicit control metrics.
+                if let Some(area) = &mut kit.metrics.text_area {
+                    area.style.weight = weight;
+                }
             }
             kit
         })
