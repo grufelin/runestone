@@ -1,9 +1,9 @@
 mod row;
-use crate::theme::WindowTheme;
+use crate::theme::ResolvedAppearance;
 use row::Surfaces;
 pub use row::{Body, Disclosure, Row, Status, Task, plain_text};
 use rune::{El, GrowthSpec, Icon, ScrollSpec, Tx, col, el};
-use rune_kit_core::{IconButton, Kit, KitEnv, scroll_bar};
+use rune_kit_core::{IconButton, Kit, scroll_bar};
 use std::{cell::Cell, rc::Rc};
 
 static DOWN: Icon = Icon {
@@ -57,14 +57,12 @@ impl Transcript {
     /// Pass None for arbitrary row edits. For a streaming list, pass Some(revision)
     /// and bump it whenever the ID sequence changes except by appending.
     /// The caller owns expansion. Update its rows in response to changed(id, expanded).
-    #[allow(clippy::too_many_arguments)]
     pub fn view<S: 'static, T: 'static>(
         self: &Rc<Self>,
         state: &S,
         rows: fn(&S) -> &[Row<T>],
         revision: Option<u64>,
-        style: &WindowTheme,
-        env: &KitEnv,
+        style: &ResolvedAppearance<'_>,
         render: impl Fn(&T, &Kit) -> El + 'static,
         changed: fn(&mut S, u64, bool),
     ) -> El {
@@ -72,11 +70,11 @@ impl Transcript {
         let viewport_pos = self.clone();
         let edge = self.clone();
         let thread = self.clone();
-        let k = style.window.kit(env);
+        let k = style.window();
         let surface = Surfaces {
             window: k.clone(),
-            card: style.card.kit(env),
-            recessed: style.recessed.kit(env),
+            card: style.card(),
+            recessed: style.recessed(),
             reduced: style.reduced_motion(),
         };
         let list = col()

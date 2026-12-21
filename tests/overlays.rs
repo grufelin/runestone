@@ -4,7 +4,7 @@ use rune::{Cx, Env, Key, KeyEvent, Runtime, col, text};
 use runestone::{
     shell::{self, Action, Desktop, Overlay, Panes, Popup, Shell},
     testing::{advance, runtime},
-    theme::WindowTheme,
+    theme::ResolvedAppearance,
 };
 
 struct App {
@@ -22,7 +22,7 @@ impl Desktop for App {
         &[]
     }
 
-    fn content(&self, _: &mut Cx<Self>, _: &WindowTheme) -> Panes {
+    fn content(&self, _: &mut Cx<Self>, _: &ResolvedAppearance<'_>) -> Panes {
         Panes {
             main: col().child(text("Draft").key("draft").focusable(true)),
             sidebar: col(),

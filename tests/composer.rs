@@ -6,7 +6,7 @@ use runestone::{
     composer::Composer,
     shell::{self, Action, Desktop, Overlay, Panes, Popup, Shell},
     testing::{advance, click, runtime},
-    theme::WindowTheme,
+    theme::ResolvedAppearance,
 };
 
 struct Editor {
@@ -37,7 +37,7 @@ impl Desktop for Editor {
         &[]
     }
 
-    fn content(&self, cx: &mut Cx<Self>, _: &WindowTheme) -> Panes {
+    fn content(&self, cx: &mut Cx<Self>, _: &ResolvedAppearance<'_>) -> Panes {
         let composer = Composer {
             key: "draft",
             placeholder: "Press Enter to send...",
