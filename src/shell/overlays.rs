@@ -109,6 +109,7 @@ impl Overlay {
 #[derive(Default)]
 pub struct Overlays {
     active: Option<Overlay>,
+    return_editor: Option<String>,
     query: TextEdit,
     pub toast: Option<String>,
 }
@@ -163,10 +164,16 @@ impl Overlays {
             self.show_passive(overlay);
             return;
         }
-        // A menu replaced by a dialog keeps its original return target.
-        // Suggestions leave focus in the editor and have no saved target.
+        // Keep the first return target through menu -> dialog replacements.
+        // Rune saves a leaf key. Editors share "input", so prefer the focused
+        // editor's anchor when replacing suggestions.
         if !self.owns_focus() {
-            tx.save_menu_return_focus();
+            match self.active() {
+                Some(Overlay::Popover(panel)) if tx.focus_within(&panel.anchor) => {
+                    self.return_editor = Some(panel.anchor.clone());
+                }
+                _ => tx.save_menu_return_focus(),
+            }
         }
         match overlay {
             Overlay::Palette => {
@@ -209,7 +216,9 @@ impl Overlays {
         let Some(overlay) = self.active.take() else {
             return self.toast.take().is_some();
         };
-        if !overlay.passive() {
+        if let Some(editor) = self.return_editor.take() {
+            tx.return_focus(editor, true);
+        } else if !overlay.passive() {
             tx.restore_menu_return_focus();
         }
         true

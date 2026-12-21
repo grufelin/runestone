@@ -1,7 +1,7 @@
 mod common;
 
 use rune::{Cx, Env, Key, KeyEvent, Runtime, TextEdit, Tx, col, text};
-use rune_kit_core::KitCx;
+use rune_kit_core::{KitCx, TextInput};
 use runestone::{
     composer::Composer,
     shell::{self, Action, Desktop, Overlay, Panes, Popup, Shell},
@@ -11,6 +11,7 @@ use runestone::{
 
 struct Editor {
     shell: Shell,
+    search: TextEdit,
     draft: TextEdit,
     sent: Vec<String>,
 }
@@ -49,7 +50,12 @@ impl Desktop for Editor {
         .build_with(&self.draft, &cx.kit(), |area| area.on_change(Self::edited));
         Panes {
             main: col().child(composer),
-            sidebar: col(),
+            sidebar: col().child(
+                TextInput::new(&self.search)
+                    .on_edit(|s: &mut Self| &mut s.search)
+                    .build(&cx.kit())
+                    .key("search"),
+            ),
             secondary: None,
             header: None,
             tabs: None,
@@ -64,6 +70,7 @@ impl Desktop for Editor {
 fn editor() -> Runtime<Editor> {
     let spec = shell::spec("Editor", (800., 600.), &common::theme(), || Editor {
         shell: Shell::new(common::theme()),
+        search: TextEdit::default(),
         draft: TextEdit::default(),
         sent: vec![],
     });
@@ -103,4 +110,24 @@ fn shift_enter_inserts_a_newline_and_enter_submits_once() {
     press(&mut rt, Key::Text("second".into()));
     press(&mut rt, Key::Enter);
     assert_eq!(rt.state.sent, ["first\nsecond"]);
+}
+
+#[test]
+fn replacing_suggestions_returns_typing_to_the_draft_instead_of_sidebar_search() {
+    let mut rt = editor();
+    press(&mut rt, Key::Text("/".into()));
+    rt.update(|s, tx| {
+        s.shell.overlays.open_popover_at("options", "draft", tx);
+        tx.focus("review", true);
+    });
+    advance(&mut rt, 0.2);
+    assert!(
+        rt.elements()
+            .iter()
+            .any(|e| e.focused && e.key.as_deref() == Some("review"))
+    );
+    press(&mut rt, Key::Escape);
+    press(&mut rt, Key::Text("r".into()));
+    assert!(rt.state.search.text.is_empty());
+    assert_eq!(rt.state.draft.text, "/r");
 }
