@@ -113,6 +113,21 @@ fn shift_enter_inserts_a_newline_and_enter_submits_once() {
 }
 
 #[test]
+fn closing_the_palette_returns_typing_to_the_focused_editor_without_suggestions() {
+    let mut rt = editor();
+    rt.update(|s, tx| {
+        s.shell.overlays.editor_anchors = &["search", "draft"];
+        s.shell.overlays.open(Overlay::Palette, tx);
+    });
+    advance(&mut rt, 0.2);
+    assert!(rt.find("command-search").is_some());
+    press(&mut rt, Key::Escape);
+    press(&mut rt, Key::Text("hello".into()));
+    assert!(rt.state.search.text.is_empty());
+    assert_eq!(rt.state.draft.text, "hello");
+}
+
+#[test]
 fn replacing_suggestions_returns_typing_to_the_draft_instead_of_sidebar_search() {
     let mut rt = editor();
     press(&mut rt, Key::Text("/".into()));
