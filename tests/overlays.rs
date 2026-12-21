@@ -1,9 +1,10 @@
 mod common;
 
 use rune::{Cx, Env, Key, KeyEvent, Runtime, col, text};
+use rune_kit_core::{KitCx, Select};
 use runestone::{
     shell::{self, Action, Desktop, Overlay, Panes, Popup, Shell},
-    testing::{advance, runtime},
+    testing::{advance, click, runtime},
     theme::ResolvedAppearance,
 };
 
@@ -24,7 +25,9 @@ impl Desktop for App {
 
     fn content(&self, _: &mut Cx<Self>, _: &ResolvedAppearance<'_>) -> Panes {
         Panes {
-            main: col().child(text("Draft").key("draft").focusable(true)),
+            main: col()
+                .child(text("Draft").key("draft").focusable(true))
+                .child(text("Selected words").key("prose").selectable(true)),
             sidebar: col(),
             secondary: None,
             header: None,
@@ -32,8 +35,19 @@ impl Desktop for App {
         }
     }
 
-    fn popover(&self, _: &str, _: &mut Cx<Self>) -> Popup {
-        text("Option").key("option").focusable(true).into()
+    fn popover(&self, _: &str, cx: &mut Cx<Self>) -> Popup {
+        let mut panel: Popup = col().into();
+        let select = Select::new("choice", &["Light", "Dark"])
+            .current(Some("Light"))
+            .open(self.shell.overlays.menu() == Some("choice"))
+            .on_toggle(|s: &mut App| s.shell.overlays.toggle_menu("choice"))
+            .on_choose(|s: &mut App, _, _| s.shell.overlays.close_menu())
+            .build(&cx.kit(), &mut panel.menus)
+            .keeps_text_selection();
+        panel.body = col()
+            .child(text("Option").key("option").focusable(true))
+            .child(select);
+        panel
     }
 }
 
@@ -85,13 +99,16 @@ fn escape_closes_child_then_popover_then_toast() {
         let overlays = &mut s.shell.overlays;
         overlays.toast = Some("Saved".into());
         overlays.open_popover_at("options", "draft", tx);
-        overlays.toggle_menu("choice");
-        tx.focus("option", true);
+        tx.select_text("prose", 0..8);
     });
     advance(&mut rt, 0.2);
+    click(&mut rt, "choice-trigger");
+    assert!(rt.find("option1").is_some());
+    assert_eq!(rt.selection().unwrap().text(), "Selected");
     escape(&mut rt);
-    assert_eq!(rt.state.shell.overlays.menu(), None);
-    assert_focused(&rt, "option");
+    assert!(rt.find("option1").is_none());
+    assert!(rt.find("choice-trigger").is_some());
+    assert_eq!(rt.selection().unwrap().text(), "Selected");
     escape(&mut rt);
     assert_focused(&rt, "draft");
     assert!(rt.state.shell.overlays.toast.is_some());
